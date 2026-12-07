@@ -164,7 +164,6 @@ void ExtendedVehCompo::onInit(IComponentList* components)
 	}
 
 	ModelTransferMgr::Initialize(ServerConfig::Instance().modelsDirectory);
-	RegisterNativeHooks();
 }
 
 void ExtendedVehCompo::onReady()

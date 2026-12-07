@@ -393,6 +393,110 @@ native bool:GetCustomVehicleDoorMissing(vehicleid, doorid, &bool:missing);
 native bool:SetCustomVehicleAllDoorsMissing(vehicleid, bool:missing);
 
 /*
+ * Vince0789's 'Extended Vehicle Information' (EVI) backward compatibility
+ */
+stock CHandlingAttrib:EVI_ResolveHandlingAttrib(const infotype[])
+{
+	if (!strcmp(infotype, "fMass", true)) return HANDL_FMASS;
+	if (!strcmp(infotype, "fTurnMass", true)) return HANDL_FTURNMASS;
+	if (!strcmp(infotype, "fDragMult", true)) return HANDL_FDRAGMULTIPLIER;
+	if (!strcmp(infotype, "fCentreOfMass_x", true)) return HANDL_CENTREOFMASS_X;
+	if (!strcmp(infotype, "fCentreOfMass_y", true)) return HANDL_CENTREOFMASS_Y;
+	if (!strcmp(infotype, "fCentreOfMass_z", true)) return HANDL_CENTREOFMASS_Z;
+	if (!strcmp(infotype, "nPercentSubmerged", true)) return HANDL_NPERCENTSUBMERGED;
+	if (!strcmp(infotype, "fTractionMultiplier", true)) return HANDL_FTRACTIONMULTIPLIER;
+	if (!strcmp(infotype, "fTractionLoss", true)) return HANDL_FTRACTIONLOSS;
+	if (!strcmp(infotype, "fTractionBias", true)) return HANDL_FTRACTIONBIAS;
+	if (!strcmp(infotype, "TransmissionData_nNumberOfGears", true)) return HANDL_TR_NNUMBEROFGEARS;
+	if (!strcmp(infotype, "TransmissionData_fMaxVelocity", true)) return HANDL_TR_FMAXVELOCITY;
+	if (!strcmp(infotype, "TransmissionData_fEngineAcceleration", true)) return HANDL_TR_FENGINEACCELERATION;
+	if (!strcmp(infotype, "TransmissionData_fEngineInertia", true)) return HANDL_TR_FENGINEINERTIA;
+	if (!strcmp(infotype, "TransmissionData_nDriveType", true)) return HANDL_TR_NDRIVETYPE;
+	if (!strcmp(infotype, "TransmissionData_nEngineType", true)) return HANDL_TR_NENGINETYPE;
+	if (!strcmp(infotype, "fBrakeDeceleration", true)) return HANDL_FBRAKEDECELERATION;
+	if (!strcmp(infotype, "fBrakeBias", true)) return HANDL_FBRAKEBIAS;
+	if (!strcmp(infotype, "bABS", true)) return HANDL_BABS;
+	if (!strcmp(infotype, "fSteeringLock", true)) return HANDL_FSTEERINGLOCK;
+	if (!strcmp(infotype, "fSuspensionForceLevel", true)) return HANDL_FSUSPENSIONFORCELEVEL;
+	if (!strcmp(infotype, "fSuspensionDampingLevel", true)) return HANDL_FSUSPENSIONDAMPINGLEVEL;
+	if (!strcmp(infotype, "fSuspensionHighSpdComDamp", true)) return HANDL_FSUSPENSIONHIGHSPDCOMDAMP;
+	if (!strcmp(infotype, "fSuspensionUpperLimit", true)) return HANDL_FSUSPENSIONUPPERLIMIT;
+	if (!strcmp(infotype, "fSuspensionLowerLimit", true)) return HANDL_FSUSPENSIONLOWERLIMIT;
+	if (!strcmp(infotype, "fSuspensionBias", true)) return HANDL_FSUSPENSIONBIAS;
+	if (!strcmp(infotype, "fSuspensionMult", true)) return HANDL_FSUSPENSIONANTIDIVEMULT;
+	if (!strcmp(infotype, "fSeatOffsetDistance", true)) return HANDL_FSEATOFFSETDISTANCE;
+	if (!strcmp(infotype, "fCollisionDamageMultiplier", true)) return HANDL_FCOLLISIONDAMAGEMULT;
+	if (!strcmp(infotype, "nMonetaryValue", true)) return HANDL_NMONETARYVALUE;
+	if (!strcmp(infotype, "nModelFlags", true)) return HANDL_MODELFLAGS;
+	if (!strcmp(infotype, "nHandlingFlags", true)) return HANDL_HANDLINGFLAGS;
+	if (!strcmp(infotype, "nFrontLights", true)) return HANDL_FRONTLIGHTS;
+	if (!strcmp(infotype, "nRearLights", true)) return HANDL_REARLIGHTS;
+	if (!strcmp(infotype, "nVehicleAnimGroup", true)) return HANDL_ANIMGROUP;
+	return CHandlingAttrib:0;
+}
+
+stock GetVehicleModelInfoAsInt(vehiclemodel, const infotype[])
+{
+	if (!strcmp(infotype, "id", true))
+		return vehiclemodel;
+
+	new CHandlingAttrib:attrib = EVI_ResolveHandlingAttrib(infotype);
+	if (_:attrib == 0)
+		return 0;
+
+	new CHandlingAttribType:type = GetHandlingAttribType(attrib);
+	if (type == TYPE_FLOAT)
+	{
+		new Float:fval;
+		if (!GetModelHandlingFloat(vehiclemodel, attrib, fval))
+			return 0;
+		return floatround(fval, floatround_tozero);
+	}
+
+	new value;
+	if (!GetModelHandlingInt(vehiclemodel, attrib, value))
+		return 0;
+	return value;
+}
+
+stock Float:GetVehicleModelInfoAsFloat(vehiclemodel, const infotype[])
+{
+	new CHandlingAttrib:attrib = EVI_ResolveHandlingAttrib(infotype);
+	if (_:attrib == 0)
+		return 0.0;
+
+	new CHandlingAttribType:type = GetHandlingAttribType(attrib);
+	if (type == TYPE_FLOAT)
+	{
+		new Float:fval;
+		if (!GetModelHandlingFloat(vehiclemodel, attrib, fval))
+			return 0.0;
+		return fval;
+	}
+
+	new value;
+	if (!GetModelHandlingInt(vehiclemodel, attrib, value))
+		return 0.0;
+	return float(value);
+}
+
+stock GetVehicleModelFlag(vehiclemodel, flag)
+{
+	new flags;
+	if (!GetModelHandlingInt(vehiclemodel, HANDL_MODELFLAGS, flags))
+		return 0;
+	return (flags & flag) != 0;
+}
+
+stock GetVehicleHandlingFlag(vehiclemodel, flag)
+{
+	new flags;
+	if (!GetModelHandlingInt(vehiclemodel, HANDL_HANDLINGFLAGS, flags))
+		return 0;
+	return (flags & flag) != 0;
+}
+
+/*
  * Backward-compatibility aliases for legacy scripts
  */
 #define BindVehicleModel            BindCustomVehicle

@@ -100,13 +100,6 @@ inline cell OnDestroyVehicleHook(AMX* amx, cell* params, amx_native_fn_t orig)
 }
 }
 
-inline void RegisterNativeHooks()
-{
-	// Vehicle creation and destruction events are handled natively by open.mp's
-	// PoolEventHandler<IVehicle> (onPoolEntryCreated / onPoolEntryDestroyed), which
-	// avoids intrusive subhook patching and AMX opcode conflicts with y_hooks.
-}
-
 #undef PAWN_NATIVE_DEFN_
 #define PAWN_NATIVE_DEFN_(used_namespace, failret, func, params)                     \
                                                                                      \
