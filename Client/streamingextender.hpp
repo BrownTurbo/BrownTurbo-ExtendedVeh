@@ -6,7 +6,6 @@
 #include "game_sa/CAutomobile.h"
 #include "game_sa/CColModel.h"
 #include "game_sa/CCustomCarPlateMgr.h"
-#include "game_sa/CHandlingDataMgr.h"
 #include "game_sa/CModelInfo.h"
 #include "game_sa/CPools.h"
 #include "game_sa/CStreaming.h"

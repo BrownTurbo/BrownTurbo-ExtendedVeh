@@ -237,7 +237,10 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
 	ZLIB::ZLIB
 	nlohmann_json::nlohmann_json
 	unofficial::hash-library
+    ws2_32
 )
+
+target_link_options(${PROJECT_NAME} PRIVATE /NODEFAULTLIB:Ws2_32.lib)
 
 function(force_dynamic_runtime_on_all_targets dir)
     get_property(subdirs DIRECTORY ${dir} PROPERTY SUBDIRECTORIES)

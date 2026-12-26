@@ -9,7 +9,6 @@
 #include <game_sa/CClock.h>
 #include <game_sa/CColModel.h>
 #include <game_sa/CCoronas.h>
-#include <game_sa/CHandlingDataMgr.h>
 #include <game_sa/CModelInfo.h>
 #include <game_sa/CPad.h>
 #include <game_sa/CPed.h>
