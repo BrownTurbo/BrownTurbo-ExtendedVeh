@@ -22,9 +22,42 @@ set(FORCE_STATIC_CRT OFF CACHE BOOL "" FORCE)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/bin)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/bin)
 
-set(CMAKE_CXX_STANDARD 23)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(CMAKE_C_COMPILER_ID)
+    if(CMAKE_C_COMPILER_ID STREQUAL "MSVC" OR (CMAKE_C_COMPILER_ID STREQUAL "Clang" AND CMAKE_C_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"))
+        # MSVC-style C flags (cl.exe and clang-cl)
+    elseif(CMAKE_C_COMPILER_ID STREQUAL "GNU" OR CMAKE_C_COMPILER_ID STREQUAL "Clang")
+        # GNU-style C flags (GCC or regular clang)
+    else()
+        message(FATAL_ERROR "Unsupported CMAKE_C_COMPILER_ID: '${CMAKE_C_COMPILER_ID}'...")
+    endif()
+endif()
 
+if(CMAKE_CXX_COMPILER_ID)
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" OR (CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC"))
+        # MSVC-style C++ flags (cl.exe and clang-cl)
+    elseif(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+        # GNU-style C++ flags (GCC or regular clang)
+    else()
+        message(FATAL_ERROR "Unsupported CMAKE_CXX_COMPILER_ID: '${CMAKE_CXX_COMPILER_ID}'...")
+    endif()
+endif()
+if(DEFINED CMAKE_GENERATOR)
+    if(NOT CMAKE_GENERATOR STREQUAL "Unix Makefiles" AND
+       NOT CMAKE_GENERATOR STREQUAL "Ninja" AND
+       NOT CMAKE_GENERATOR MATCHES "(Visual Studio)[A-Za-z0-9 ]+")
+        message(FATAL_ERROR "Unsupported CMAKE_GENERATOR: '${CMAKE_GENERATOR}'...")
+    endif()
+endif()
+if (NOT DEFINED CMAKE_CXX_STANDARD)
+    set(CMAKE_CXX_STANDARD 23)
+elseif (CMAKE_CXX_STANDARD LESS 23)
+    message(FATAL_ERROR "CMAKE_CXX_STANDARD has been set to '${CMAKE_CXX_STANDARD}' which is lower than the minimum required standard (c++23).")
+endif()
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+    message(FATAL_ERROR "component MUST be compiled as 32-bit (x86).")
+endif()
+#==============================================================================#
 add_compile_definitions(__BITSTREAM_NATIVE_END)
 
 ### .........
@@ -105,7 +138,7 @@ add_definitions(
 	-D_HAS_STD_BYTE=0
 )
 target_compile_options(${PROJECT_NAME} PRIVATE /FIrpc.h /FIwindows.h /FS)
-set_target_properties(${PROJECT_NAME} PROPERTIES LINK_FLAGS "/DEBUG")
+target_link_options(${PROJECT_NAME} PRIVATE /DEBUG $<$<CONFIG:Release>:/OPT:REF /OPT:ICF>)
 
 set(PLUGIN_SDK_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/plugin-sdk")
 set(SAMPAPI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/samp-api")
@@ -115,28 +148,28 @@ set(PLUGIN_STRUCTURES "")
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/hooking" "*.cpp" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/injector" "*.cpp" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/modutils" "*.cpp" 15)
-ListFilesInSubmodule("${PLUGIN_SDK_DIR}/plugin_Sa" "*.cpp" 15)
+ListFilesInSubmodule("${PLUGIN_SDK_DIR}/plugin_sa" "*.cpp" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/safetyhook" "*.cpp" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/shared" "*.cpp" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/stb" "*.cpp" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/hooking" "*.hpp" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/injector" "*.hpp" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/modutils" "*.hpp" 15)
-ListFilesInSubmodule("${PLUGIN_SDK_DIR}/plugin_Sa" "*.hpp" 15)
+ListFilesInSubmodule("${PLUGIN_SDK_DIR}/plugin_sa" "*.hpp" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/safetyhook" "*.hpp" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/shared" "*.hpp" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/stb" "*.hpp" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/hooking" "*.h" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/injector" "*.h" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/modutils" "*.h" 15)
-ListFilesInSubmodule("${PLUGIN_SDK_DIR}/plugin_Sa" "*.h" 15)
+ListFilesInSubmodule("${PLUGIN_SDK_DIR}/plugin_sa" "*.h" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/safetyhook" "*.h" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/shared" "*.h" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/stb" "*.h" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/hooking" "*.c" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/injector" "*.c" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/modutils" "*.c" 15)
-ListFilesInSubmodule("${PLUGIN_SDK_DIR}/plugin_Sa" "*.c" 15)
+ListFilesInSubmodule("${PLUGIN_SDK_DIR}/plugin_sa" "*.c" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/safetyhook" "*.c" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/shared" "*.c" 15)
 ListFilesInSubmodule("${PLUGIN_SDK_DIR}/stb" "*.c" 15)
@@ -158,7 +191,7 @@ set_target_properties(${PROJECT_NAME}
 )
 
 target_compile_features(${PROJECT_NAME} PUBLIC cxx_std_23)
-target_compile_options(${PROJECT_NAME} PRIVATE /TP /std:c++latest /Zc:offsetof- /W3 /wd4073 /sdl- /Y- /p:VcpkgEnableManifest=true)
+target_compile_options(${PROJECT_NAME} PRIVATE /TP /std:c++latest /Zc:offsetof- /W3 /wd4073 /sdl- /Y-)
 target_compile_definitions(${PROJECT_NAME} PRIVATE _SILENCE_CXX23_ISSUES VALIDATE_OFFSETS=0)
 
 target_include_directories(${PROJECT_NAME} PRIVATE
@@ -195,7 +228,6 @@ find_package(nlohmann_json CONFIG REQUIRED)
 find_package(unofficial-hash-library CONFIG REQUIRED)
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
-    d3d9
 	minhook
     sampapi
     rakhook

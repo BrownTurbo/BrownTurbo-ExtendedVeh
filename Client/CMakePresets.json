@@ -2,28 +2,81 @@
   "version": 3,
   "configurePresets": [
     {
-      "name": "vcpkg",
-      "binaryDir": "${sourceDir}/build",
+      "name": "vcpkg-base",
+      "hidden": true,
       "cacheVariables": {
         "CMAKE_POLICY_VERSION_MINIMUM": "3.5",
         "CMAKE_TOOLCHAIN_FILE": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake",
-        "VCPKG_TARGET_TRIPLET": "x86-windows",
-        "VCPKG_MANIFEST_MODE": "ON",
-        "CMAKE_PREFIX_PATH": "${sourceDir}/vcpkg_installed/x86-windows"
+        "VCPKG_MANIFEST_MODE": "ON"
+      }
+    },
+    {
+      "name": "vcpkg",
+      "displayName": "Windows x86 (MSVC)",
+      "inherits": "vcpkg-base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
       },
-      "architecture": "Win32"
+      "binaryDir": "${sourceDir}/build",
+      "architecture": "Win32",
+      "cacheVariables": {
+        "VCPKG_TARGET_TRIPLET": "x86-windows"
+      }
+    },
+    {
+      "name": "linux-win32-clangcl",
+      "displayName": "Linux -> Win32 (clang-cl + xwin)",
+      "inherits": "vcpkg-base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build",
+      "cacheVariables": {
+        "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/triplets",
+        "VCPKG_HOST_TRIPLET": "x64-linux",
+        "VCPKG_TARGET_TRIPLET": "x86-windows-clangcl",
+        "VCPKG_CHAINLOAD_TOOLCHAIN_FILE": "${sourceDir}/cmake/toolchain-win32-clangcl.cmake"
+      }
     }
   ],
   "buildPresets": [
     {
       "name": "default",
       "configurePreset": "vcpkg",
-      "nativeToolOptions": ["/p:VcpkgEnableManifest=true"]
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "nativeToolOptions": [
+        "/p:VcpkgEnableManifest=true"
+      ]
     },
     {
       "name": "vcpkg",
       "configurePreset": "vcpkg",
-      "nativeToolOptions": ["/p:VcpkgEnableManifest=true"]
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "nativeToolOptions": [
+        "/p:VcpkgEnableManifest=true"
+      ]
+    },
+    {
+      "name": "linux-win32-clangcl",
+      "configurePreset": "linux-win32-clangcl",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
     }
   ]
 }
